@@ -1,0 +1,126 @@
+/* Shared controls for the existing Studio screens. */
+:root {
+  --ui-surface: #fff;
+  --ui-text: #34425f;
+  --ui-muted: #58657d;
+  --ui-border: #d4dce8;
+  --ui-primary: #405bd4;
+  --ui-primary-hover: #3048b5;
+  --ui-focus: #405bd4;
+  --ui-radius-control: 0.5rem;
+  --ui-radius-card: 0.75rem;
+  --ui-control-height: 2.75rem;
+  --ui-font-body: 1rem;
+  --ui-font-label: 0.875rem;
+  --ui-font-meta: 0.8125rem;
+  --ui-space-1: 0.25rem;
+  --ui-space-2: 0.5rem;
+  --ui-space-3: 0.75rem;
+  --ui-space-4: 1rem;
+  --ui-shadow-card: 0 8px 24px #15223c0d;
+}
+
+body { font-size: var(--ui-font-body); }
+
+:is(.outline-button, .hero-button, .full-close, .modal-actions button, .modal-actions a, .status-picker button) {
+  min-height: var(--ui-control-height);
+  border-radius: var(--ui-radius-control);
+  font-size: var(--ui-font-label);
+  line-height: 1.5;
+  gap: var(--ui-space-2);
+}
+
+:is(.outline-button, .modal-actions a, .status-picker button) {
+  border-color: var(--ui-border);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+
+:is(.modal-actions button, .full-close) { background: var(--ui-primary); }
+:is(.modal-actions button, .full-close):hover { background: var(--ui-primary-hover); }
+:is(.outline-button, .modal-actions a, .status-picker button):hover {
+  border-color: var(--ui-primary);
+  color: var(--ui-primary);
+}
+
+.status-picker button.picked {
+  border-color: var(--ui-primary);
+  background: #edf1ff;
+  color: var(--ui-primary);
+}
+
+:is(.search-box, .select-wrapper, .list-select) {
+  min-height: var(--ui-control-height);
+  border-color: var(--ui-border);
+  border-radius: var(--ui-radius-control);
+}
+
+:is(.search-box input, .select-wrapper select, .list-select select, .detail-label input, .detail-label textarea) {
+  font-size: var(--ui-font-body);
+  line-height: 1.5;
+  color: var(--ui-text);
+}
+
+:is(.detail-label input, .detail-label textarea) {
+  min-height: var(--ui-control-height);
+  border-color: var(--ui-border);
+  border-radius: var(--ui-radius-control);
+}
+
+.detail-label {
+  font-size: var(--ui-font-label);
+  color: var(--ui-muted);
+}
+
+:is(.search-box, .select-wrapper, .list-select):focus-within {
+  border-color: var(--ui-focus);
+  box-shadow: 0 0 0 3px #405bd426;
+}
+
+/* Specificity also covers legacy controls that set outline: 0. */
+:is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+
+:is(button, input, select, textarea):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:is(.category-card, .project-card, .featured-card) {
+  border-radius: var(--ui-radius-card);
+  box-shadow: var(--ui-shadow-card);
+}
+
+:is(.nav-item, .tab, .category-card-name, .project-tags span, .detail-subheading) {
+  font-size: var(--ui-font-label);
+}
+
+:is(.project-card p, .featured-body p, .page-heading p, .detail-description, .help-modal p, .help-modal li) {
+  font-size: var(--ui-font-body);
+  line-height: 1.7;
+}
+
+:is(.project-no, .project-card-footer, .featured-type, .category-card-meta, .storage-note) {
+  font-size: var(--ui-font-meta);
+  color: var(--ui-muted);
+}
+
+.status {
+  font-size: var(--ui-font-label);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.status-planned { color: #4d5a70; background: #edf0f5; }
+.status-building { color: #3454b4; background: #ebefff; }
+.status-review { color: #805109; background: #fff1df; }
+.status-done { color: #206a4e; background: #e7f7ef; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,13 @@
+import { fileURLToPath } from "node:url";
+import { FlatCompat } from "@eslint/eslintrc";
+
+const compat = new FlatCompat({
+  baseDirectory: fileURLToPath(new URL(".", import.meta.url)),
+});
+
+const config = [
+  { ignores: ["node_modules/**", ".next/**", "out/**", ".vercel/**", ".npm-cache/**", "next-env.d.ts"] },
+  ...compat.extends("next/core-web-vitals", "next/typescript"),
+];
+
+export default config;

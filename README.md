@@ -1,17 +1,36 @@
 # PROJECT 50 | Next.js 홈페이지 프로젝트 스튜디오
 
+현재 작업 범위와 일차별 진행 상태는 [프론트엔드 작업계획](./docs/FRONTEND_PLAN.md)에서 확인합니다.
+
 50개 홈페이지 아이디어를 소개하고 진행 상태를 관리하는 Next.js 15 + TypeScript 사이트입니다.
 
 ## 시작하기
 
-필요 환경: Node.js 20 이상, npm
+필요 환경: Node.js 24.x, npm 11.x (`.nvmrc` 및 `package.json` 기준)
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
 브라우저에서 http://localhost:3000 접속.
+
+### 품질 검사 및 운영 실행
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+npm run start
+```
+
+- 전체 검사는 `npm run check`로 실행합니다. 타입 검사 → 린트 → 운영 빌드 순서입니다.
+- 린트는 경고가 있어도 실패하도록 설정했습니다.
+- `npm run start`는 `npm run build`가 성공한 뒤 실행합니다.
+- 의존성을 변경할 때는 `npm install`을 사용하고 `package.json`과 `package-lock.json`을 함께 저장합니다. 일반적인 재설치는 `npm ci`를 사용합니다.
+- 설치에는 npm 레지스트리 네트워크 접근이 필요합니다. 로컬 캐시를 쓰려면 `npm ci --cache .npm-cache`로 실행합니다.
+- 생성물인 `node_modules`, `.next`, `.npm-cache`, `*.tsbuildinfo`는 Git에서 제외합니다.
+- 초기 환경 구성 및 검사 기록은 [1~2일차 작업 결과](./docs/DAY_01_02.md)를 참고하세요.
 
 ## 기능
 - 50개 프로젝트 데이터, 10개 분야별 탐색
@@ -24,8 +43,8 @@ npm run dev
 - 로컬 브라우저 저장(localStorage)
 
 ## 배포
-1. 새 GitHub 저장소 `website-50-studio` 생성
-2. 이 프로젝트 폴더의 소스코드 업로드 (`node_modules`, `.next` 업로드 금지)
+1. GitHub 저장소: https://github.com/c7609chj8-dot/web50-studio
+2. 변경 소스와 잠금 파일을 저장 (`node_modules`, `.next` 업로드 금지)
 3. Vercel에서 저장소 Import → Next.js 감지 → Deploy
 
 ## 중요한 제한사항

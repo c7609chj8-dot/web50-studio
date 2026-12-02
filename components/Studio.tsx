@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Activity, ArrowDownToLine, ArrowRight, BookOpen, BrainCircuit, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, ClipboardCheck, Code2, Compass, ExternalLink, Filter, FolderKanban, GraduationCap, Grid2X2, HeartPulse, LayoutDashboard, Layers3, Menu, Palette, Plane, Plus, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Target, TrendingUp, X, ChartNoAxesCombined } from "lucide-react";
+import { Activity, ArrowDownToLine, ArrowRight, BrainCircuit, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, ClipboardCheck, Compass, ExternalLink, Filter, FolderKanban, GraduationCap, Grid2X2, HeartPulse, LayoutDashboard, Layers3, Menu, Palette, Plane, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Target, X, ChartNoAxesCombined } from "lucide-react";
 import { categories, projects, stages, statusNames, type CategoryId, type Project, type Status } from "@/lib/projects";
 
 type RecordEntry = { status: Status; repo: string; demo: string; memo: string };
@@ -37,10 +37,11 @@ export default function Studio() {
   const active=projects.filter(p=>["building","review"].includes(getRecord(p.id).status)).length;
   const planned=projects.length-completed-active;
   const filtered=useMemo(()=>projects.filter(p=>{
+    const record=records[String(p.id)]??emptyRecord;
     const text=`${p.name} ${p.description} ${p.features.join(" ")} ${p.slug}`.toLowerCase();
     const matchesCategory=category==="all"||p.category===category;
     const matchesQuery=text.includes(query.toLowerCase().trim())||String(p.id).includes(query.trim());
-    const matchesPhase=phase==="전체 프로젝트"||(phase==="우선 제작"&&p.recommended)||(phase==="개발 중"&&["building","review"].includes(getRecord(p.id).status))||(phase==="완료된 프로젝트"&&getRecord(p.id).status==="done");
+    const matchesPhase=phase==="전체 프로젝트"||(phase==="우선 제작"&&p.recommended)||(phase==="개발 중"&&["building","review"].includes(record.status))||(phase==="완료된 프로젝트"&&record.status==="done");
     return matchesCategory&&matchesQuery&&matchesPhase&&(type==="전체 유형"||p.type===type);
   }),[category,query,phase,type,records]);
   const goToProjects=(cat:CategoryId|"all"="all")=>{setCategory(cat);setView("projects");setMobileNav(false);};
