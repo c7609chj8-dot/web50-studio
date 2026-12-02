@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Activity, CheckCircle2, FolderKanban, Target } from "lucide-react";
 import { categories, statusNames, type Project, type Status } from "@/lib/projects";
+import { parseProjectUrl } from "@/lib/project-record";
 
 type CardProps = {
   project: Project;
@@ -14,6 +15,8 @@ type CardProps = {
 
 export function ProjectCard({ project, record, icon, onOpen, recommended = false }: CardProps) {
   const category = categories.find(item => item.id === project.category);
+  const repo = parseProjectUrl(record.repo, "repo");
+  const demo = parseProjectUrl(record.demo, "demo");
   return (
     <button type="button" className="project-card" onClick={onOpen} aria-label={`${project.name} 상세 보기`}>
       <div className="project-card-top">
@@ -28,7 +31,7 @@ export function ProjectCard({ project, record, icon, onOpen, recommended = false
       <p>{project.description}</p>
       <div className="project-tags"><span>{project.type}</span><span>난이도 {project.difficulty}</span></div>
       <div className="project-card-footer">
-        <span>{record.demo ? "배포 주소 등록됨" : record.repo ? "저장소 주소 등록됨" : "아직 연결된 주소 없음"}</span>
+        <span>{repo.error || demo.error ? "등록 주소 확인 필요" : demo.href ? "배포 주소 등록됨" : repo.href ? "저장소 주소 등록됨" : "아직 연결된 주소 없음"}</span>
         <span className="project-card-action">상세 보기</span>
       </div>
     </button>

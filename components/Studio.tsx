@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDownToLine, ArrowRight, BrainCircuit, CalendarDays, Check, CheckCircle2, ChevronRight, CircleHelp, ClipboardCheck, Compass, ExternalLink, GraduationCap, Grid2X2, HeartPulse, LayoutDashboard, Layers3, Menu, Palette, Plane, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Target, X, ChartNoAxesCombined } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, BrainCircuit, CalendarDays, Check, ChevronRight, CircleHelp, ClipboardCheck, Compass, GraduationCap, Grid2X2, HeartPulse, LayoutDashboard, Layers3, Menu, Palette, Plane, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Target, X, ChartNoAxesCombined } from "lucide-react";
+import { ProjectDetail } from "@/components/ProjectDetail";
+import type { RecordEntry } from "@/lib/project-record";
 import { ProjectFilters } from "@/components/ProjectFilters";
 import { defaultFilters, filterProjects, phases, type Phase, type ProjectFiltersState } from "@/lib/project-filters";
 import { ProjectCard, ProjectSummary } from "@/components/ProjectCards";
-import { categories, projects, stages, statusNames, type CategoryId, type Project, type Status } from "@/lib/projects";
+import { categories, projects, stages, statusNames, type CategoryId, type Project } from "@/lib/projects";
 
-type RecordEntry = { status: Status; repo: string; demo: string; memo: string };
 type Records = Record<string, RecordEntry>;
 const storageKey = "website50-project-records-v1";
 const emptyRecord: RecordEntry = { status:"planned", repo:"", demo:"", memo:"" };
@@ -22,6 +23,7 @@ export default function Studio() {
   const [filters,setFilters] = useState<ProjectFiltersState>({...defaultFilters});
   const {category}=filters;
   const [records,setRecords] = useState<Records>({});
+  const [detailNotice,setDetailNotice]=useState("");
   const [selected,setSelected] = useState<Project|null>(null);
   const [mobileNav,setMobileNav] = useState(false);
   const [showHelp,setShowHelp] = useState(false);
@@ -40,6 +42,7 @@ export default function Studio() {
   const phaseCounts=Object.fromEntries(phases.map(phase=>[phase,filterProjects(projects,records,{...filters,phase},categoryNames).length])) as Record<Phase,number>;
   const hasFilters=filters.query!==""||category!=="all"||filters.type!=="전체 유형"||filters.phase!=="전체 프로젝트";
   const goToProjects=(cat:CategoryId|"all"="all",phase:Phase="전체 프로젝트")=>{setFilters({...defaultFilters,category:cat,phase});setView("projects");setMobileNav(false);};
+  const openProject=(project:Project)=>{setDetailNotice("");setSelected(project);};
   const exportCSV=()=>{
     const head=["번호","프로젝트","분야","유형","난이도","상태","GitHub","배포주소","메모"];
     const rows=projects.map(p=>{const r=getRecord(p.id);return [String(p.id).padStart(2,"0"),p.name,categories.find(c=>c.id===p.category)?.name??"",p.type,p.difficulty,statusNames[r.status],r.repo,r.demo,r.memo]});
@@ -67,6 +70,7 @@ export default function Studio() {
     <div className="main-wrapper">
       <header className="topbar"><div className="topbar-left"><button className="mobile-menu" aria-label="메뉴 열기" onClick={()=>setMobileNav(true)}><Menu size={23}/></button><span className="breadcrumb">WORKSPACE</span><ChevronRight size={14}/><strong>{view==="overview"?"대시보드":view==="roadmap"?"제작 로드맵":"전체 프로젝트"}</strong></div><div className="topbar-right"><span className="topbar-dot"/> <span className="topbar-status">로컬 관리 모드</span><span className="user-avatar">P50</span></div></header>
       <main className="main-content">
+        {detailNotice?<p className="record-feedback" role="status">{detailNotice}</p>:null}
         {view==="overview"&&<>
           <section className="page-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> YOUR CREATIVE WORKSPACE</span><h1>프로젝트 현황을 한눈에<span className="heading-dot">.</span></h1><p>분야별 아이디어를 살펴보고, 진행 상태와 작업 기록을 관리하세요.</p></div><button className="outline-button export-button" onClick={exportCSV}><ArrowDownToLine size={17}/> 프로젝트 CSV</button></section>
           <ProjectSummary total={projects.length} active={active} completed={completed} />
@@ -74,7 +78,7 @@ export default function Studio() {
           <div className="section-heading"><div><span className="section-eyebrow">EXPLORE BY CATEGORY</span><h2>분야별 프로젝트 <span>10</span></h2><p>관심 있는 분야에서 새로운 프로젝트를 발견해 보세요.</p></div><button className="text-link" onClick={()=>goToProjects()}>전체 보기 <ArrowRight size={16}/></button></div>
           <section className="category-grid">{categories.map(c=><button key={c.id} className="category-card" onClick={()=>goToProjects(c.id)}><span className="category-card-icon" style={{color:c.color,background:`${c.color}18`}}>{categoryIcon(c.icon,24)}</span><span className="category-card-name">{c.name}</span><span className="category-card-meta">{projects.filter(p=>p.category===c.id).length}개 프로젝트</span></button>)}</section>
           <div className="section-heading featured-heading"><div><span className="section-eyebrow">EDITOR&apos;S PICK</span><h2>먼저 시작하면 좋은 프로젝트 <span>03</span></h2><p>실무 활용성과 학습 효과를 고려해 골랐습니다.</p></div><button className="text-link" onClick={()=>goToProjects("all","우선 제작")}>추천 프로젝트 보기 <ArrowRight size={16}/></button></div>
-          <section className="featured-grid" aria-label="추천 프로젝트">{[41,16,12].flatMap(id=>projects.filter(p=>p.id===id)).map(p=><ProjectCard key={p.id} project={p} record={getRecord(p.id)} icon={categoryIcon(p.icon,23)} onOpen={()=>setSelected(p)} recommended />)}</section>
+          <section className="featured-grid" aria-label="추천 프로젝트">{[41,16,12].flatMap(id=>projects.filter(p=>p.id===id)).map(p=><ProjectCard key={p.id} project={p} record={getRecord(p.id)} icon={categoryIcon(p.icon,23)} onOpen={()=>openProject(p)} recommended />)}</section>
           <div className="bottom-banner"><div className="banner-icon"><Compass size={24}/></div><div><strong>명확한 로드맵으로, 끝까지 완성해 보세요.</strong><p>12개월 · 5단계 제작 계획으로 차근차근 성장하는 프로젝트</p></div><button onClick={()=>nav("roadmap")}>로드맵 확인 <ArrowRight size={16}/></button></div>
         </>}
         {view==="projects"&&<>
@@ -82,7 +86,7 @@ export default function Studio() {
           <ProjectSummary total={projects.length} active={active} completed={completed} />
           <ProjectFilters value={filters} counts={phaseCounts} onChange={setFilters} />
           <div className="project-list-heading"><h2>{category==="all"?"전체 분야":categoryNames[category]}</h2><p role="status" aria-live="polite" aria-atomic="true">{projects.length}개 중 <strong>{filtered.length}개 프로젝트</strong></p></div>
-          {filtered.length?<div className="projects-grid">{filtered.map(p=><ProjectCard key={p.id} project={p} record={getRecord(p.id)} icon={categoryIcon(p.icon,23)} onOpen={()=>setSelected(p)} />)}</div>:<section className="empty-state" aria-labelledby="empty-heading"><Search size={35} aria-hidden="true"/><h2 id="empty-heading">조건에 맞는 프로젝트가 없습니다</h2><p>위에 표시된 검색어나 분야·유형·진행 조건을 하나씩 해제해 보세요.</p>{hasFilters?<button type="button" className="outline-button" onClick={()=>setFilters({...defaultFilters})}>전체 프로젝트 보기</button>:null}</section>}
+          {filtered.length?<div className="projects-grid">{filtered.map(p=><ProjectCard key={p.id} project={p} record={getRecord(p.id)} icon={categoryIcon(p.icon,23)} onOpen={()=>openProject(p)} />)}</div>:<section className="empty-state" aria-labelledby="empty-heading"><Search size={35} aria-hidden="true"/><h2 id="empty-heading">조건에 맞는 프로젝트가 없습니다</h2><p>위에 표시된 검색어나 분야·유형·진행 조건을 하나씩 해제해 보세요.</p>{hasFilters?<button type="button" className="outline-button" onClick={()=>setFilters({...defaultFilters})}>전체 프로젝트 보기</button>:null}</section>}
         </>}
         {view==="roadmap"&&<>
           <section className="page-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> OUR DEVELOPMENT JOURNEY</span><h1>12개월 제작 로드맵<span className="heading-dot">.</span></h1><p>작은 프로젝트부터 복잡한 플랫폼까지, 단계별로 실력을 쌓아갑니다.</p></div><button className="outline-button" onClick={exportCSV}><ArrowDownToLine size={17}/> 계획표 CSV</button></section>
@@ -91,7 +95,7 @@ export default function Studio() {
         </>}
       </main><footer className="footer"><span>© 2026 PROJECT 50 STUDIO. Build one idea at a time.</span><span>Made with Next.js · <span className="footer-heart">♥</span> Creative Learning</span></footer>
     </div>
-    {selected&&<div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null)}}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-heading"><div className="detail-header"><span>PROJECT DETAILS / {String(selected.id).padStart(2,"0")}</span><button aria-label="상세 창 닫기" onClick={()=>setSelected(null)}><X size={21}/></button></div><div className="detail-body"><div className="detail-icon" style={{color:selected.accent,background:`${selected.accent}18`}}>{categoryIcon(selected.icon,29)}</div><span className="detail-category">{categories.find(c=>c.id===selected.category)?.name} · {selected.type}</span><h2 id="detail-heading">{selected.name}</h2><p className="detail-description">{selected.description}</p><div className="detail-facts"><span>프로젝트 번호 <b>{String(selected.id).padStart(2,"0")}</b></span><span>개발 난이도 <b>{selected.difficulty}</b></span></div><h3 className="detail-subheading">핵심 기능</h3><div className="feature-list">{selected.features.map(f=><span key={f}><CheckCircle2 size={16}/>{f}</span>)}</div><h3 className="detail-subheading">프로젝트 진행 상태</h3><div className="status-picker">{(Object.keys(statusNames) as Status[]).map(st=><button key={st} className={getRecord(selected.id).status===st?"picked":""} onClick={()=>updateRecord(selected.id,{status:st})}>{getRecord(selected.id).status===st&&<Check size={14}/>} {statusNames[st]}</button>)}</div><label className="detail-label">GitHub 저장소 URL<input type="url" placeholder="https://github.com/username/repository" value={getRecord(selected.id).repo} onChange={e=>updateRecord(selected.id,{repo:e.target.value})}/></label><label className="detail-label">배포 사이트 URL<input type="url" placeholder="https://example.vercel.app" value={getRecord(selected.id).demo} onChange={e=>updateRecord(selected.id,{demo:e.target.value})}/></label><label className="detail-label">메모<textarea rows={3} placeholder="다음 작업이나 참고할 내용을 적어두세요." value={getRecord(selected.id).memo} onChange={e=>updateRecord(selected.id,{memo:e.target.value})}/></label><p className="storage-note">저장 내용은 현재 브라우저에만 보관됩니다. 공유하거나 다른 기기에서 동기화하려면 백엔드가 필요합니다.</p><div className="modal-actions">{getRecord(selected.id).repo&&<a href={getRecord(selected.id).repo} target="_blank" rel="noopener noreferrer">GitHub <ExternalLink size={15}/></a>}{getRecord(selected.id).demo&&<a href={getRecord(selected.id).demo} target="_blank" rel="noopener noreferrer">사이트 열기 <ExternalLink size={15}/></a>}<button onClick={()=>setSelected(null)}>저장하고 닫기 <Check size={16}/></button></div></div></section></div>}
+    {selected?<ProjectDetail key={selected.id} project={selected} record={getRecord(selected.id)} icon={categoryIcon(selected.icon,29)} onSave={value=>{updateRecord(selected.id,value);setDetailNotice(`${selected.name} 수정 내용을 반영했습니다.`);}} onClose={()=>setSelected(null)} />:null}
     {showHelp&&<div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setShowHelp(false)}}><section className="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-heading"><div className="detail-header"><span>QUICK GUIDE</span><button aria-label="안내 닫기" onClick={()=>setShowHelp(false)}><X size={20}/></button></div><div className="detail-body"><h2 id="help-heading">PROJECT 50 이용 가이드</h2><p>50개 홈페이지의 기획과 제작 현황을 관리하는 스튜디오입니다.</p><ol><li>전체 프로젝트에서 원하는 사이트를 찾습니다.</li><li>카드를 열어 핵심 기능과 개발 난이도를 확인합니다.</li><li>상태·GitHub·배포 주소·메모를 기록합니다.</li><li>CSV 버튼으로 전체 프로젝트 현황을 내려받습니다.</li></ol><p className="storage-note">데모 버전에서는 계정 로그인과 서버 저장이 없으며, 브라우저 데이터를 삭제하면 기록도 사라질 수 있습니다.</p><button className="full-close" onClick={()=>setShowHelp(false)}>확인</button></div></section></div>}
   </div>;
 }
