@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./ui-foundation.css";
+import "./studio-layout.css";
 
 export const metadata: Metadata = {
   title: "PROJECT 50 | 웹사이트 프로젝트 스튜디오",
