@@ -1,0 +1,9 @@
+{
+  "format": "project50-studio-backup",
+  "version": 1,
+  "exportedAt": "2026-12-02T00:00:00.000Z",
+  "records": {
+    "16": { "status": "done", "repo": "", "demo": "https://example.com/cafe?q=a,b", "memo": "복원 검수" },
+    "41": { "status": "building", "repo": "https://github.com/c7609chj8-dot/web50-studio", "demo": "", "memo": "=1+1\n두 번째 줄, \"따옴표\"" }
+  }
+}

@@ -38,5 +38,17 @@ export function useProjectStorage(ids: readonly number[]) {
     const key = `${projectStorageKey}-recovery-${Date.now()}-${crypto.randomUUID()}`;
     commit(writeProjectStorage(browserStorage, before, before.records, key));
   }, [commit]);
-  return { snapshot, saveRecord, reload, recover };
+  const restoreRecords = useCallback((records: StorageSnapshot["records"], expectedRaw: string | null) => {
+    const before = current.current;
+    if (!["ready", "saved", "write-error"].includes(before.phase)) return false;
+    if (before.raw !== expectedRaw) {
+      commit({ ...before, phase: "conflict", message: "미리보기 이후 기록이 바뀌었습니다. 다시 불러온 뒤 파일을 다시 선택해 주세요." });
+      return false;
+    }
+    const backupKey = `${projectStorageKey}-before-import-${Date.now()}-${crypto.randomUUID()}`;
+    const next = writeProjectStorage(browserStorage, before, records, backupKey);
+    commit(next.phase === "saved" && next !== before ? { ...next, message: "JSON 기록을 복원했습니다. 이전 원본이 있으면 이 브라우저에 별도로 보관했습니다." } : next);
+    return next !== before && next.phase === "saved";
+  }, [commit]);
+  return { snapshot, saveRecord, reload, recover, restoreRecords };
 }

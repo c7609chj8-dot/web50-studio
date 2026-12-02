@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { ArrowDownToLine, ArrowRight, BrainCircuit, CalendarDays, Check, ChevronRight, CircleHelp, ClipboardCheck, Compass, GraduationCap, Grid2X2, HeartPulse, LayoutDashboard, Layers3, Menu, Palette, Plane, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Target, X, ChartNoAxesCombined } from "lucide-react";
+import { BackupPanel } from "@/components/BackupPanel";
+import { createCsv } from "@/lib/project-transfer";
+import { downloadFile } from "@/lib/download-file";
 import { StorageStatus } from "@/components/StorageStatus";
 import { useProjectStorage } from "@/lib/use-project-storage";
 import { ProjectDetail } from "@/components/ProjectDetail";
@@ -16,8 +19,6 @@ const emptyRecord: RecordEntry = { status:"planned", repo:"", demo:"", memo:"" }
 const categoryIcons = {GraduationCap,ShieldCheck,BrainCircuit,Store,ShoppingBag,ChartNoAxesCombined,Plane,HeartPulse,Palette,Layers3};
 const categoryNames = Object.fromEntries(categories.map(c=>[c.id,c.name])) as Record<CategoryId,string>;
 function categoryIcon(icon: string, size=20) { const Icon = categoryIcons[icon as keyof typeof categoryIcons] ?? Grid2X2; return <Icon size={size} strokeWidth={1.8}/>; }
-function downloadFile(filename: string, content: string, type: string) { const blob = new Blob([content], {type}); const href=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=href;a.download=filename;a.click();URL.revokeObjectURL(href); }
-function csvValue(v: string) { return `"${v.replaceAll('"','""')}"`; }
 
 export default function Studio() {
   const [view,setView] = useState<"overview"|"projects"|"roadmap">("overview");
@@ -25,6 +26,7 @@ export default function Studio() {
   const {category}=filters;
   const storage=useProjectStorage(projectIds);
   const {records}=storage.snapshot;
+  const canTransfer=["ready","saved","write-error"].includes(storage.snapshot.phase);
   const storageProblem=!["ready","saved","loading"].includes(storage.snapshot.phase);
   const saveBlockedReason=["loading","corrupt","read-error","conflict"].includes(storage.snapshot.phase)?storage.snapshot.message:undefined;
   const [selected,setSelected] = useState<Project|null>(null);
@@ -40,9 +42,10 @@ export default function Studio() {
   const goToProjects=(cat:CategoryId|"all"="all",phase:Phase="전체 프로젝트")=>{setFilters({...defaultFilters,category:cat,phase});setView("projects");setMobileNav(false);};
   const openProject=(project:Project)=>{setSelected(project);};
   const exportCSV=()=>{
+    if(!canTransfer)return;
     const head=["번호","프로젝트","분야","유형","난이도","상태","GitHub","배포주소","메모"];
     const rows=projects.map(p=>{const r=getRecord(p.id);return [String(p.id).padStart(2,"0"),p.name,categories.find(c=>c.id===p.category)?.name??"",p.type,p.difficulty,statusNames[r.status],r.repo,r.demo,r.memo]});
-    const csv="\uFEFF"+[head,...rows].map(r=>r.map(csvValue).join(",")).join("\r\n");downloadFile("website-50-projects.csv",csv,"text/csv;charset=utf-8");
+    const csv=createCsv([head,...rows]);downloadFile("website-50-projects.csv",csv,"text/csv;charset=utf-8");
   };
   const nav=(target:typeof view)=>{if(target==="projects"){goToProjects();return;}setView(target);setMobileNav(false);};
   return <div className="app-shell">
@@ -67,8 +70,9 @@ export default function Studio() {
       <header className="topbar"><div className="topbar-left"><button className="mobile-menu" aria-label="메뉴 열기" onClick={()=>setMobileNav(true)}><Menu size={23}/></button><span className="breadcrumb">WORKSPACE</span><ChevronRight size={14}/><strong>{view==="overview"?"대시보드":view==="roadmap"?"제작 로드맵":"전체 프로젝트"}</strong></div><div className="topbar-right"><span className="topbar-dot"/> <span className="topbar-status">로컬 관리 모드</span><span className="user-avatar">P50</span></div></header>
       <main className="main-content">
         <StorageStatus snapshot={storage.snapshot} onReload={storage.reload} onRecover={storage.recover} onOriginal={()=>{if(storage.snapshot.raw!==null)downloadFile("project-records-original.json",storage.snapshot.raw,"application/json;charset=utf-8");}} />
+        <BackupPanel snapshot={storage.snapshot} onRestore={storage.restoreRecords} />
         {view==="overview"&&<>
-          <section className="page-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> YOUR CREATIVE WORKSPACE</span><h1>프로젝트 현황을 한눈에<span className="heading-dot">.</span></h1><p>분야별 아이디어를 살펴보고, 진행 상태와 작업 기록을 관리하세요.</p></div><button className="outline-button export-button" onClick={exportCSV}><ArrowDownToLine size={17}/> 프로젝트 CSV</button></section>
+          <section className="page-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> YOUR CREATIVE WORKSPACE</span><h1>프로젝트 현황을 한눈에<span className="heading-dot">.</span></h1><p>분야별 아이디어를 살펴보고, 진행 상태와 작업 기록을 관리하세요.</p></div><button className="outline-button export-button" disabled={!canTransfer} onClick={exportCSV}><ArrowDownToLine size={17}/> 프로젝트 CSV</button></section>
           <ProjectSummary total={projects.length} active={active} completed={completed} />
           <section className="hero"><div className="hero-content"><span className="hero-pill"><Sparkles size={14}/> THE 50 WEBSITE CHALLENGE</span><h2>아이디어는 50개.<br/><span>가능성은 무한대.</span></h2><p>10개 분야, 50개의 프로젝트.<br/>당신만의 디지털 포트폴리오를 완성하세요.</p><button className="hero-button" onClick={()=>goToProjects()}>50개 프로젝트 둘러보기 <ArrowRight size={17}/></button></div><div className="hero-art" aria-hidden="true"><div className="art-glow"/><div className="floating-ui ui-back"><span className="ui-dots"><i/><i/><i/></span><div className="ui-bars"><i/><i/><i/></div></div><div className="floating-ui ui-main"><span className="ui-dots"><i/><i/><i/></span><div className="ui-line-long"/><div className="ui-preview"><div/><div/></div><div className="ui-lines"><i/><i/><i/></div></div><div className="floating-badge"><Check size={16}/> BUILD YOUR NEXT IDEA</div><span className="art-star art-star-1">✦</span><span className="art-star art-star-2">✳</span></div></section>
           <div className="section-heading"><div><span className="section-eyebrow">EXPLORE BY CATEGORY</span><h2>분야별 프로젝트 <span>10</span></h2><p>관심 있는 분야에서 새로운 프로젝트를 발견해 보세요.</p></div><button className="text-link" onClick={()=>goToProjects()}>전체 보기 <ArrowRight size={16}/></button></div>
@@ -78,14 +82,14 @@ export default function Studio() {
           <div className="bottom-banner"><div className="banner-icon"><Compass size={24}/></div><div><strong>명확한 로드맵으로, 끝까지 완성해 보세요.</strong><p>12개월 · 5단계 제작 계획으로 차근차근 성장하는 프로젝트</p></div><button onClick={()=>nav("roadmap")}>로드맵 확인 <ArrowRight size={16}/></button></div>
         </>}
         {view==="projects"&&<>
-          <section className="page-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> PROJECT LIBRARY</span><h1>프로젝트 라이브러리<span className="heading-dot">.</span></h1><p>50개 아이디어를 탐색하고 개발 상태와 배포 링크를 관리합니다.</p></div><button className="outline-button export-button" onClick={exportCSV}><ArrowDownToLine size={17}/> CSV 내보내기</button></section>
+          <section className="page-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> PROJECT LIBRARY</span><h1>프로젝트 라이브러리<span className="heading-dot">.</span></h1><p>50개 아이디어를 탐색하고 개발 상태와 배포 링크를 관리합니다.</p></div><button className="outline-button export-button" disabled={!canTransfer} onClick={exportCSV}><ArrowDownToLine size={17}/> CSV 내보내기</button></section>
           <ProjectSummary total={projects.length} active={active} completed={completed} />
           <ProjectFilters value={filters} counts={phaseCounts} onChange={setFilters} />
           <div className="project-list-heading"><h2>{category==="all"?"전체 분야":categoryNames[category]}</h2><p role="status" aria-live="polite" aria-atomic="true">{projects.length}개 중 <strong>{filtered.length}개 프로젝트</strong></p></div>
           {filtered.length?<div className="projects-grid">{filtered.map(p=><ProjectCard key={p.id} project={p} record={getRecord(p.id)} icon={categoryIcon(p.icon,23)} onOpen={()=>openProject(p)} />)}</div>:<section className="empty-state" aria-labelledby="empty-heading"><Search size={35} aria-hidden="true"/><h2 id="empty-heading">조건에 맞는 프로젝트가 없습니다</h2><p>위에 표시된 검색어나 분야·유형·진행 조건을 하나씩 해제해 보세요.</p>{hasFilters?<button type="button" className="outline-button" onClick={()=>setFilters({...defaultFilters})}>전체 프로젝트 보기</button>:null}</section>}
         </>}
         {view==="roadmap"&&<>
-          <section className="page-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> OUR DEVELOPMENT JOURNEY</span><h1>12개월 제작 로드맵<span className="heading-dot">.</span></h1><p>작은 프로젝트부터 복잡한 플랫폼까지, 단계별로 실력을 쌓아갑니다.</p></div><button className="outline-button" onClick={exportCSV}><ArrowDownToLine size={17}/> 계획표 CSV</button></section>
+          <section className="page-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> OUR DEVELOPMENT JOURNEY</span><h1>12개월 제작 로드맵<span className="heading-dot">.</span></h1><p>작은 프로젝트부터 복잡한 플랫폼까지, 단계별로 실력을 쌓아갑니다.</p></div><button className="outline-button" disabled={!canTransfer} onClick={exportCSV}><ArrowDownToLine size={17}/> 계획표 CSV</button></section>
           <div className="roadmap-hero"><span><CalendarDays size={17}/> MASTER PLAN 2026–2027</span><h2>50개의 프로젝트를 완성하는<br/><em>5단계 여정</em></h2><div className="roadmap-metrics"><strong>12 <small>개월</small></strong><strong>5 <small>단계</small></strong><strong>50 <small>프로젝트</small></strong></div></div>
           <div className="roadmap-list">{stages.map((s,i)=><div className="roadmap-item" key={s.title}><div className="roadmap-line"><span>{String(i+1).padStart(2,"0")}</span></div><div className="roadmap-detail"><div className="roadmap-item-top"><div><span className="roadmap-stage">PHASE {String(i+1).padStart(2,"0")} · {s.range}</span><h3>{s.title}</h3></div><span className="roadmap-number">{s.count} PROJECTS</span></div><p>{s.desc}</p><p className="roadmap-allocation">전체 계획 중 {Math.round(s.count/projects.length*100)}% · 프로젝트 배정 비중</p><div className="roadmap-progress" aria-hidden="true"><span style={{width:`${Math.round(s.count/projects.length*100)}%`}}/></div></div></div>)}</div><div className="roadmap-note"><ClipboardCheck size={21}/><p><strong>완료 기준</strong> — 페이지 작동, 모바일 표시, 접근성, 오류 검토, GitHub 저장, 공개 배포를 확인합니다. 이 로드맵은 계획안이며 실제 완료 일정을 의미하지 않습니다.</p></div>
         </>}
