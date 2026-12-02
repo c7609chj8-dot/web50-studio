@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowDownToLine, ArrowRight, BrainCircuit, CalendarDays, Check, ChevronRight, CircleHelp, ClipboardCheck, Compass, GraduationCap, Grid2X2, HeartPulse, LayoutDashboard, Layers3, Menu, Palette, Plane, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Target, X, ChartNoAxesCombined } from "lucide-react";
+import { StorageStatus } from "@/components/StorageStatus";
+import { useProjectStorage } from "@/lib/use-project-storage";
 import { ProjectDetail } from "@/components/ProjectDetail";
 import type { RecordEntry } from "@/lib/project-record";
 import { ProjectFilters } from "@/components/ProjectFilters";
@@ -9,8 +11,7 @@ import { defaultFilters, filterProjects, phases, type Phase, type ProjectFilters
 import { ProjectCard, ProjectSummary } from "@/components/ProjectCards";
 import { categories, projects, stages, statusNames, type CategoryId, type Project } from "@/lib/projects";
 
-type Records = Record<string, RecordEntry>;
-const storageKey = "website50-project-records-v1";
+const projectIds = projects.map(project=>project.id);
 const emptyRecord: RecordEntry = { status:"planned", repo:"", demo:"", memo:"" };
 const categoryIcons = {GraduationCap,ShieldCheck,BrainCircuit,Store,ShoppingBag,ChartNoAxesCombined,Plane,HeartPulse,Palette,Layers3};
 const categoryNames = Object.fromEntries(categories.map(c=>[c.id,c.name])) as Record<CategoryId,string>;
@@ -22,19 +23,14 @@ export default function Studio() {
   const [view,setView] = useState<"overview"|"projects"|"roadmap">("overview");
   const [filters,setFilters] = useState<ProjectFiltersState>({...defaultFilters});
   const {category}=filters;
-  const [records,setRecords] = useState<Records>({});
-  const [detailNotice,setDetailNotice]=useState("");
+  const storage=useProjectStorage(projectIds);
+  const {records}=storage.snapshot;
+  const storageProblem=!["ready","saved","loading"].includes(storage.snapshot.phase);
+  const saveBlockedReason=["loading","corrupt","read-error","conflict"].includes(storage.snapshot.phase)?storage.snapshot.message:undefined;
   const [selected,setSelected] = useState<Project|null>(null);
   const [mobileNav,setMobileNav] = useState(false);
   const [showHelp,setShowHelp] = useState(false);
-  const [ready,setReady] = useState(false);
-  useEffect(()=>{
-    try { const v=localStorage.getItem(storageKey); if(v) { const parsed=JSON.parse(v); if(parsed && typeof parsed === "object" && !Array.isArray(parsed)) setRecords(parsed); } } catch { /* invalid or blocked local storage */ }
-    setReady(true);
-  },[]);
-  useEffect(()=>{ if(ready) try { localStorage.setItem(storageKey,JSON.stringify(records)); } catch { /* storage unavailable */ } },[records,ready]);
   const getRecord=(id:number):RecordEntry=>records[String(id)]??emptyRecord;
-  const updateRecord=(id:number,patch:Partial<RecordEntry>)=>setRecords(p=>({...p,[String(id)]:{...(p[String(id)]??emptyRecord),...patch}}));
   const completed=projects.filter(p=>getRecord(p.id).status==="done").length;
   const active=projects.filter(p=>["building","review"].includes(getRecord(p.id).status)).length;
   const completionRate=Math.round(completed/projects.length*100);
@@ -42,7 +38,7 @@ export default function Studio() {
   const phaseCounts=Object.fromEntries(phases.map(phase=>[phase,filterProjects(projects,records,{...filters,phase},categoryNames).length])) as Record<Phase,number>;
   const hasFilters=filters.query!==""||category!=="all"||filters.type!=="전체 유형"||filters.phase!=="전체 프로젝트";
   const goToProjects=(cat:CategoryId|"all"="all",phase:Phase="전체 프로젝트")=>{setFilters({...defaultFilters,category:cat,phase});setView("projects");setMobileNav(false);};
-  const openProject=(project:Project)=>{setDetailNotice("");setSelected(project);};
+  const openProject=(project:Project)=>{setSelected(project);};
   const exportCSV=()=>{
     const head=["번호","프로젝트","분야","유형","난이도","상태","GitHub","배포주소","메모"];
     const rows=projects.map(p=>{const r=getRecord(p.id);return [String(p.id).padStart(2,"0"),p.name,categories.find(c=>c.id===p.category)?.name??"",p.type,p.difficulty,statusNames[r.status],r.repo,r.demo,r.memo]});
@@ -70,7 +66,7 @@ export default function Studio() {
     <div className="main-wrapper">
       <header className="topbar"><div className="topbar-left"><button className="mobile-menu" aria-label="메뉴 열기" onClick={()=>setMobileNav(true)}><Menu size={23}/></button><span className="breadcrumb">WORKSPACE</span><ChevronRight size={14}/><strong>{view==="overview"?"대시보드":view==="roadmap"?"제작 로드맵":"전체 프로젝트"}</strong></div><div className="topbar-right"><span className="topbar-dot"/> <span className="topbar-status">로컬 관리 모드</span><span className="user-avatar">P50</span></div></header>
       <main className="main-content">
-        {detailNotice?<p className="record-feedback" role="status">{detailNotice}</p>:null}
+        <StorageStatus snapshot={storage.snapshot} onReload={storage.reload} onRecover={storage.recover} onOriginal={()=>{if(storage.snapshot.raw!==null)downloadFile("project-records-original.json",storage.snapshot.raw,"application/json;charset=utf-8");}} />
         {view==="overview"&&<>
           <section className="page-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> YOUR CREATIVE WORKSPACE</span><h1>프로젝트 현황을 한눈에<span className="heading-dot">.</span></h1><p>분야별 아이디어를 살펴보고, 진행 상태와 작업 기록을 관리하세요.</p></div><button className="outline-button export-button" onClick={exportCSV}><ArrowDownToLine size={17}/> 프로젝트 CSV</button></section>
           <ProjectSummary total={projects.length} active={active} completed={completed} />
@@ -95,7 +91,7 @@ export default function Studio() {
         </>}
       </main><footer className="footer"><span>© 2026 PROJECT 50 STUDIO. Build one idea at a time.</span><span>Made with Next.js · <span className="footer-heart">♥</span> Creative Learning</span></footer>
     </div>
-    {selected?<ProjectDetail key={selected.id} project={selected} record={getRecord(selected.id)} icon={categoryIcon(selected.icon,29)} onSave={value=>{updateRecord(selected.id,value);setDetailNotice(`${selected.name} 수정 내용을 반영했습니다.`);}} onClose={()=>setSelected(null)} />:null}
+    {selected?<ProjectDetail key={selected.id} project={selected} record={getRecord(selected.id)} icon={categoryIcon(selected.icon,29)} storageError={storageProblem?storage.snapshot.message:undefined} saveBlockedReason={saveBlockedReason} onSave={value=>storage.saveRecord(selected.id,value)} onClose={()=>setSelected(null)} />:null}
     {showHelp&&<div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setShowHelp(false)}}><section className="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-heading"><div className="detail-header"><span>QUICK GUIDE</span><button aria-label="안내 닫기" onClick={()=>setShowHelp(false)}><X size={20}/></button></div><div className="detail-body"><h2 id="help-heading">PROJECT 50 이용 가이드</h2><p>50개 홈페이지의 기획과 제작 현황을 관리하는 스튜디오입니다.</p><ol><li>전체 프로젝트에서 원하는 사이트를 찾습니다.</li><li>카드를 열어 핵심 기능과 개발 난이도를 확인합니다.</li><li>상태·GitHub·배포 주소·메모를 기록합니다.</li><li>CSV 버튼으로 전체 프로젝트 현황을 내려받습니다.</li></ol><p className="storage-note">데모 버전에서는 계정 로그인과 서버 저장이 없으며, 브라우저 데이터를 삭제하면 기록도 사라질 수 있습니다.</p><button className="full-close" onClick={()=>setShowHelp(false)}>확인</button></div></section></div>}
   </div>;
 }

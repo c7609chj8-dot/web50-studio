@@ -5,9 +5,9 @@ import { ExternalLink, X } from "lucide-react";
 import { categories, statusNames, type Project } from "@/lib/projects";
 import { memoLimit, urlLimit, parseProjectUrl, prepareProjectRecord, validateProjectRecord, type RecordEntry } from "@/lib/project-record";
 
-type Props = { project: Project; record: RecordEntry; icon: ReactNode; onSave: (value: RecordEntry) => void; onClose: () => void };
+type Props = { project: Project; record: RecordEntry; icon: ReactNode; onSave: (value: RecordEntry) => boolean; onClose: () => void; storageError?: string; saveBlockedReason?: string };
 
-export function ProjectDetail({ project, record, icon, onSave, onClose }: Props) {
+export function ProjectDetail({ project, record, icon, onSave, onClose, storageError, saveBlockedReason }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const repoInput = useRef<HTMLInputElement>(null);
   const demoInput = useRef<HTMLInputElement>(null);
@@ -58,7 +58,7 @@ export function ProjectDetail({ project, record, icon, onSave, onClose }: Props)
             else if (result.errors.memo) memoInput.current?.focus();
             return;
           }
-          onSave(result.value); onClose();
+          if (onSave(result.value)) onClose();
         }}>
           <fieldset className="detail-status"><legend>프로젝트 진행 상태</legend><div className="status-picker">{(Object.keys(statusNames) as RecordEntry["status"][]).map(status => <label key={status}><input type="radio" name="project-status" value={status} checked={draft.status === status} onChange={() => setDraft({ ...draft, status })} />{statusNames[status]}</label>)}</div>{submitted && errors.status ? <p className="field-error" role="alert">{errors.status}</p> : null}</fieldset>
           <label className="detail-label" htmlFor="detail-repo">GitHub 저장소 URL <span>(선택)</span></label>
@@ -75,8 +75,9 @@ export function ProjectDetail({ project, record, icon, onSave, onClose }: Props)
           {showError("memo") ? <p id="memo-error" className="field-error" role="alert">{errors.memo}</p> : null}
           {submitted && Object.keys(errors).length ? <p className="field-error" role="alert">입력 오류를 수정한 뒤 다시 저장해 주세요.</p> : null}
           <p className="detail-edit-hint">기록은 현재 브라우저에만 보관됩니다. 다른 기기와 공유되지 않습니다.</p>
+          {storageError || saveBlockedReason ? <p className="field-error" role="alert">{storageError || saveBlockedReason}</p> : null}
           <div className="detail-saved-links" aria-label="기존 등록 주소">{repoLink ? <a href={repoLink} target="_blank" rel="noopener noreferrer">기존 GitHub 열기 <ExternalLink size={14} aria-hidden="true" /><span className="sr-only"> (새 창)</span></a> : null}{demoLink ? <a href={demoLink} target="_blank" rel="noopener noreferrer">기존 사이트 열기 <ExternalLink size={14} aria-hidden="true" /><span className="sr-only"> (새 창)</span></a> : null}</div>
-          <div className="modal-actions"><button type="button" className="detail-cancel" onClick={onClose}>취소</button><button type="submit">저장하고 닫기</button></div>
+          <div className="modal-actions"><button type="button" className="detail-cancel" onClick={onClose}>취소</button><button type="submit" disabled={Boolean(saveBlockedReason)}>저장하고 닫기</button></div>
         </form>
       </div>
     </dialog>
