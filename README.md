@@ -20,11 +20,13 @@ npm run dev
 ```bash
 npm run typecheck
 npm run lint
+npm test
 npm run build
 npm run start
 ```
 
 - 전체 검사는 `npm run check`로 실행합니다. 타입 검사 → 린트 → 운영 빌드 순서입니다.
+- 검색·필터 동작 검사는 `npm test`로 별도 실행합니다. 프로젝트 번호·검색어 조합·상태 조건을 검증합니다.
 - 린트는 경고가 있어도 실패하도록 설정했습니다.
 - `npm run start`는 `npm run build`가 성공한 뒤 실행합니다.
 - 의존성을 변경할 때는 `npm install`을 사용하고 `package.json`과 `package-lock.json`을 함께 저장합니다. 일반적인 재설치는 `npm ci`를 사용합니다.

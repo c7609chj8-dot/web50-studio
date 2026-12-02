@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { ArrowDownToLine, ArrowRight, BrainCircuit, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, ClipboardCheck, Compass, ExternalLink, Filter, GraduationCap, Grid2X2, HeartPulse, LayoutDashboard, Layers3, Menu, Palette, Plane, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Target, X, ChartNoAxesCombined } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowDownToLine, ArrowRight, BrainCircuit, CalendarDays, Check, CheckCircle2, ChevronRight, CircleHelp, ClipboardCheck, Compass, ExternalLink, GraduationCap, Grid2X2, HeartPulse, LayoutDashboard, Layers3, Menu, Palette, Plane, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Target, X, ChartNoAxesCombined } from "lucide-react";
+import { ProjectFilters } from "@/components/ProjectFilters";
+import { defaultFilters, filterProjects, phases, type Phase, type ProjectFiltersState } from "@/lib/project-filters";
 import { ProjectCard, ProjectSummary } from "@/components/ProjectCards";
 import { categories, projects, stages, statusNames, type CategoryId, type Project, type Status } from "@/lib/projects";
 
@@ -10,17 +12,15 @@ type Records = Record<string, RecordEntry>;
 const storageKey = "website50-project-records-v1";
 const emptyRecord: RecordEntry = { status:"planned", repo:"", demo:"", memo:"" };
 const categoryIcons = {GraduationCap,ShieldCheck,BrainCircuit,Store,ShoppingBag,ChartNoAxesCombined,Plane,HeartPulse,Palette,Layers3};
-const phases = ["전체 프로젝트","우선 제작","개발 중","완료된 프로젝트"] as const;
+const categoryNames = Object.fromEntries(categories.map(c=>[c.id,c.name])) as Record<CategoryId,string>;
 function categoryIcon(icon: string, size=20) { const Icon = categoryIcons[icon as keyof typeof categoryIcons] ?? Grid2X2; return <Icon size={size} strokeWidth={1.8}/>; }
 function downloadFile(filename: string, content: string, type: string) { const blob = new Blob([content], {type}); const href=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=href;a.download=filename;a.click();URL.revokeObjectURL(href); }
 function csvValue(v: string) { return `"${v.replaceAll('"','""')}"`; }
 
 export default function Studio() {
   const [view,setView] = useState<"overview"|"projects"|"roadmap">("overview");
-  const [category,setCategory] = useState<CategoryId|"all">("all");
-  const [query,setQuery] = useState("");
-  const [phase,setPhase] = useState<typeof phases[number]>("전체 프로젝트");
-  const [type,setType] = useState("전체 유형");
+  const [filters,setFilters] = useState<ProjectFiltersState>({...defaultFilters});
+  const {category}=filters;
   const [records,setRecords] = useState<Records>({});
   const [selected,setSelected] = useState<Project|null>(null);
   const [mobileNav,setMobileNav] = useState(false);
@@ -36,21 +36,16 @@ export default function Studio() {
   const completed=projects.filter(p=>getRecord(p.id).status==="done").length;
   const active=projects.filter(p=>["building","review"].includes(getRecord(p.id).status)).length;
   const completionRate=Math.round(completed/projects.length*100);
-  const filtered=useMemo(()=>projects.filter(p=>{
-    const record=records[String(p.id)]??emptyRecord;
-    const text=`${p.name} ${p.description} ${p.features.join(" ")} ${p.slug}`.toLowerCase();
-    const matchesCategory=category==="all"||p.category===category;
-    const matchesQuery=text.includes(query.toLowerCase().trim())||String(p.id).includes(query.trim());
-    const matchesPhase=phase==="전체 프로젝트"||(phase==="우선 제작"&&p.recommended)||(phase==="개발 중"&&["building","review"].includes(record.status))||(phase==="완료된 프로젝트"&&record.status==="done");
-    return matchesCategory&&matchesQuery&&matchesPhase&&(type==="전체 유형"||p.type===type);
-  }),[category,query,phase,type,records]);
-  const goToProjects=(cat:CategoryId|"all"="all")=>{setCategory(cat);setView("projects");setMobileNav(false);};
+  const filtered=filterProjects(projects,records,filters,categoryNames);
+  const phaseCounts=Object.fromEntries(phases.map(phase=>[phase,filterProjects(projects,records,{...filters,phase},categoryNames).length])) as Record<Phase,number>;
+  const hasFilters=filters.query!==""||category!=="all"||filters.type!=="전체 유형"||filters.phase!=="전체 프로젝트";
+  const goToProjects=(cat:CategoryId|"all"="all",phase:Phase="전체 프로젝트")=>{setFilters({...defaultFilters,category:cat,phase});setView("projects");setMobileNav(false);};
   const exportCSV=()=>{
     const head=["번호","프로젝트","분야","유형","난이도","상태","GitHub","배포주소","메모"];
     const rows=projects.map(p=>{const r=getRecord(p.id);return [String(p.id).padStart(2,"0"),p.name,categories.find(c=>c.id===p.category)?.name??"",p.type,p.difficulty,statusNames[r.status],r.repo,r.demo,r.memo]});
     const csv="\uFEFF"+[head,...rows].map(r=>r.map(csvValue).join(",")).join("\r\n");downloadFile("website-50-projects.csv",csv,"text/csv;charset=utf-8");
   };
-  const nav=(target:typeof view)=>{setView(target);setMobileNav(false);if(target==="projects"){setCategory("all");setPhase("전체 프로젝트");}};
+  const nav=(target:typeof view)=>{if(target==="projects"){goToProjects();return;}setView(target);setMobileNav(false);};
   return <div className="app-shell">
     {mobileNav&&<button className="mobile-shade" onClick={()=>setMobileNav(false)} aria-label="메뉴 닫기"/>}
     <aside className={`sidebar ${mobileNav?"sidebar-open":""}`}>
@@ -78,16 +73,16 @@ export default function Studio() {
           <section className="hero"><div className="hero-content"><span className="hero-pill"><Sparkles size={14}/> THE 50 WEBSITE CHALLENGE</span><h2>아이디어는 50개.<br/><span>가능성은 무한대.</span></h2><p>10개 분야, 50개의 프로젝트.<br/>당신만의 디지털 포트폴리오를 완성하세요.</p><button className="hero-button" onClick={()=>goToProjects()}>50개 프로젝트 둘러보기 <ArrowRight size={17}/></button></div><div className="hero-art" aria-hidden="true"><div className="art-glow"/><div className="floating-ui ui-back"><span className="ui-dots"><i/><i/><i/></span><div className="ui-bars"><i/><i/><i/></div></div><div className="floating-ui ui-main"><span className="ui-dots"><i/><i/><i/></span><div className="ui-line-long"/><div className="ui-preview"><div/><div/></div><div className="ui-lines"><i/><i/><i/></div></div><div className="floating-badge"><Check size={16}/> BUILD YOUR NEXT IDEA</div><span className="art-star art-star-1">✦</span><span className="art-star art-star-2">✳</span></div></section>
           <div className="section-heading"><div><span className="section-eyebrow">EXPLORE BY CATEGORY</span><h2>분야별 프로젝트 <span>10</span></h2><p>관심 있는 분야에서 새로운 프로젝트를 발견해 보세요.</p></div><button className="text-link" onClick={()=>goToProjects()}>전체 보기 <ArrowRight size={16}/></button></div>
           <section className="category-grid">{categories.map(c=><button key={c.id} className="category-card" onClick={()=>goToProjects(c.id)}><span className="category-card-icon" style={{color:c.color,background:`${c.color}18`}}>{categoryIcon(c.icon,24)}</span><span className="category-card-name">{c.name}</span><span className="category-card-meta">{projects.filter(p=>p.category===c.id).length}개 프로젝트</span></button>)}</section>
-          <div className="section-heading featured-heading"><div><span className="section-eyebrow">EDITOR&apos;S PICK</span><h2>먼저 시작하면 좋은 프로젝트 <span>03</span></h2><p>실무 활용성과 학습 효과를 고려해 골랐습니다.</p></div><button className="text-link" onClick={()=>{setPhase("우선 제작");goToProjects();setPhase("우선 제작")}}>추천 프로젝트 보기 <ArrowRight size={16}/></button></div>
+          <div className="section-heading featured-heading"><div><span className="section-eyebrow">EDITOR&apos;S PICK</span><h2>먼저 시작하면 좋은 프로젝트 <span>03</span></h2><p>실무 활용성과 학습 효과를 고려해 골랐습니다.</p></div><button className="text-link" onClick={()=>goToProjects("all","우선 제작")}>추천 프로젝트 보기 <ArrowRight size={16}/></button></div>
           <section className="featured-grid" aria-label="추천 프로젝트">{[41,16,12].flatMap(id=>projects.filter(p=>p.id===id)).map(p=><ProjectCard key={p.id} project={p} record={getRecord(p.id)} icon={categoryIcon(p.icon,23)} onOpen={()=>setSelected(p)} recommended />)}</section>
           <div className="bottom-banner"><div className="banner-icon"><Compass size={24}/></div><div><strong>명확한 로드맵으로, 끝까지 완성해 보세요.</strong><p>12개월 · 5단계 제작 계획으로 차근차근 성장하는 프로젝트</p></div><button onClick={()=>nav("roadmap")}>로드맵 확인 <ArrowRight size={16}/></button></div>
         </>}
         {view==="projects"&&<>
           <section className="page-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> PROJECT LIBRARY</span><h1>프로젝트 라이브러리<span className="heading-dot">.</span></h1><p>50개 아이디어를 탐색하고 개발 상태와 배포 링크를 관리합니다.</p></div><button className="outline-button export-button" onClick={exportCSV}><ArrowDownToLine size={17}/> CSV 내보내기</button></section>
           <ProjectSummary total={projects.length} active={active} completed={completed} />
-          <section className="filter-panel"><div className="filter-top"><div className="search-box"><Search size={19}/><input aria-label="프로젝트 검색" placeholder="프로젝트명, 기능, 키워드 검색..." value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button aria-label="검색 초기화" onClick={()=>setQuery("")}><X size={15}/></button>}</div><div className="select-wrapper"><Filter size={16}/><select aria-label="프로젝트 유형" value={type} onChange={e=>setType(e.target.value)}>{["전체 유형","소개형","예약·관리형","AI·서비스형","플랫폼형"].map(t=><option key={t}>{t}</option>)}</select><ChevronDown size={15}/></div></div><div className="filter-bottom"><div className="filter-tabs">{phases.map(p=><button key={p} className={phase===p?"tab current":"tab"} onClick={()=>setPhase(p)}>{p}</button>)}</div></div></section>
-          <div className="project-list-heading"><strong>{category==="all"?"모든 분야":categories.find(c=>c.id===category)?.name} <span>{filtered.length}개 프로젝트</span></strong><div className="list-select"><select aria-label="분야 선택" value={category} onChange={e=>setCategory(e.target.value as CategoryId|"all")}><option value="all">전체 카테고리</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select><ChevronDown size={15}/></div></div>
-          {filtered.length?<div className="projects-grid">{filtered.map(p=><ProjectCard key={p.id} project={p} record={getRecord(p.id)} icon={categoryIcon(p.icon,23)} onOpen={()=>setSelected(p)} />)}</div>:<div className="empty-state"><Search size={35}/><h3>검색 결과가 없습니다</h3><p>필터나 검색어를 바꾸어 다시 확인해 보세요.</p><button className="outline-button" onClick={()=>{setQuery("");setCategory("all");setPhase("전체 프로젝트");setType("전체 유형")}}>필터 초기화</button></div>}
+          <ProjectFilters value={filters} counts={phaseCounts} onChange={setFilters} />
+          <div className="project-list-heading"><h2>{category==="all"?"전체 분야":categoryNames[category]}</h2><p role="status" aria-live="polite" aria-atomic="true">{projects.length}개 중 <strong>{filtered.length}개 프로젝트</strong></p></div>
+          {filtered.length?<div className="projects-grid">{filtered.map(p=><ProjectCard key={p.id} project={p} record={getRecord(p.id)} icon={categoryIcon(p.icon,23)} onOpen={()=>setSelected(p)} />)}</div>:<section className="empty-state" aria-labelledby="empty-heading"><Search size={35} aria-hidden="true"/><h2 id="empty-heading">조건에 맞는 프로젝트가 없습니다</h2><p>위에 표시된 검색어나 분야·유형·진행 조건을 하나씩 해제해 보세요.</p>{hasFilters?<button type="button" className="outline-button" onClick={()=>setFilters({...defaultFilters})}>전체 프로젝트 보기</button>:null}</section>}
         </>}
         {view==="roadmap"&&<>
           <section className="page-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> OUR DEVELOPMENT JOURNEY</span><h1>12개월 제작 로드맵<span className="heading-dot">.</span></h1><p>작은 프로젝트부터 복잡한 플랫폼까지, 단계별로 실력을 쌓아갑니다.</p></div><button className="outline-button" onClick={exportCSV}><ArrowDownToLine size={17}/> 계획표 CSV</button></section>
