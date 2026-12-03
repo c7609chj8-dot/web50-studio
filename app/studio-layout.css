@@ -172,6 +172,9 @@ textarea.detail-input { resize: vertical; }
 .restore-memo { white-space: pre-wrap; }
 .published-project { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--ui-border); border-radius: 0.75rem; background: var(--ui-surface); }
 .published-project h3 { margin: 0; font-size: 1.125rem; line-height: 1.5; }
+.related-project { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--ui-border); }
+.related-project h4 { margin: 0; font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere; }
+.related-kind { display: inline-block; margin-left: 0.25rem; padding: 0.125rem 0.5rem; color: var(--ui-muted); border: 1px solid var(--ui-border); border-radius: 0.25rem; font-size: var(--ui-font-meta); }
 .published-project p { color: var(--ui-muted); font-size: var(--ui-font-body); line-height: 1.7; }
 .published-project-links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .published-project-links a { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.625rem 0.75rem; border: 1px solid var(--ui-primary); border-radius: 0.5rem; color: var(--ui-primary); font-size: var(--ui-font-label); font-weight: 700; overflow-wrap: anywhere; }

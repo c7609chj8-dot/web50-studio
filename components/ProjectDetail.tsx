@@ -38,6 +38,18 @@ export function ProjectDetail({ project, record, icon, onSave, onClose, storageE
             <a href={project.published.repo} target="_blank" rel="noopener noreferrer">GitHub 저장소 보기 <ExternalLink size={16} aria-hidden="true" /><span className="sr-only"> (새 창)</span></a>
           </div>
         </section> : null}
+        {project.related?.length ? <section className="published-project" aria-labelledby="related-heading">
+          <h3 id="related-heading">관련 작품·별도 버전</h3>
+          <p>아래 작품은 참고용 연결입니다. 이 프로젝트의 모든 목표 기능이 구현됐다는 의미는 아닙니다.</p>
+          {project.related.map(site => <article className="related-project" key={site.repo}>
+            <h4>{site.name} <span className="related-kind">{site.kind}</span></h4>
+            <p>{site.description}</p>
+            <div className="published-project-links">
+              <a href={site.website} target="_blank" rel="noopener noreferrer">{site.name} 열기 <ExternalLink size={16} aria-hidden="true" /><span className="sr-only"> (새 창)</span></a>
+              <a href={site.repo} target="_blank" rel="noopener noreferrer">{site.name} 소스 보기 <ExternalLink size={16} aria-hidden="true" /><span className="sr-only"> (새 창)</span></a>
+            </div>
+          </article>)}
+        </section> : null}
         <h3 className="detail-subheading">핵심 기능</h3><ul className="detail-features">{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
         <p id="detail-edit-hint" className="detail-edit-hint">수정 후 저장하고 닫기를 누르면 반영됩니다. 취소·닫기·Escape는 수정 내용을 버립니다.</p>
         <form noValidate onSubmit={event => {

@@ -63,10 +63,12 @@ test("catalog identifiers and categories remain unique and usable by search and 
   assert.equal(new Set(projects.map(project => project.slug)).size, projects.length);
   for (const project of projects) {
     assert.ok(names[project.category]);
-    if (project.published) {
-      assert.ok(parseProjectUrl(project.published.website, "demo").href);
-      assert.ok(parseProjectUrl(project.published.repo, "repo").href);
-      assert.ok(filterProjects(projects, {}, { ...defaultFilters, query: project.published.name }, names).some(result => result.id === project.id));
+    const sites = [...(project.published ? [project.published] : []), ...(project.related ?? [])];
+    assert.equal(new Set(sites.map(site => site.website)).size, sites.length);
+    for (const site of sites) {
+      assert.ok(parseProjectUrl(site.website, "demo").href);
+      assert.ok(parseProjectUrl(site.repo, "repo").href);
+      assert.ok(filterProjects(projects, {}, { ...defaultFilters, query: site.name }, names).some(result => result.id === project.id));
     }
     assert.deepEqual(filterProjects(projects, {}, { ...defaultFilters, query: `#${project.id}` }, names).map(result => result.id), [project.id]);
   }

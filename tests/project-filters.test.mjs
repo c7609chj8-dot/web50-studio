@@ -23,7 +23,7 @@ test("multiple terms use AND and search metadata across fields", () => {
   assert.equal(find({ query: "카페 강사" }).length, 0);
 });
 test("category, type and query combine without overriding each other", () => {
-  assert.deepEqual(find({ query: "AI", category: "education", type: "예약·관리형" }).map(project => project.id), [1]);
+  assert.deepEqual(find({ query: "AI", category: "education", type: "예약·관리형" }).map(project => project.id), [1, 3]);
   assert.equal(find({ query: "카페", category: "education" }).length, 0);
 });
 test("progress combines building and review; completed excludes both", () => {

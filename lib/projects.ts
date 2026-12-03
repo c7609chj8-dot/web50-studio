@@ -1,6 +1,7 @@
 export type Status = "planned" | "building" | "review" | "done";
 export type CategoryId = "education" | "safety" | "ai" | "local" | "commerce" | "finance" | "travel" | "wellness" | "media" | "platform";
-export type Project = { id: number; name: string; slug: string; category: CategoryId; description: string; features: string[]; difficulty: "쉬움" | "보통" | "어려움" | "매우 어려움"; type: "소개형" | "예약·관리형" | "AI·서비스형" | "플랫폼형"; accent: string; icon: string; recommended?: boolean; published?: { name: string; description: string; website: string; repo: string } };
+export type ProjectSite = { name: string; description: string; website: string; repo: string };
+export type Project = { id: number; name: string; slug: string; category: CategoryId; description: string; features: string[]; difficulty: "쉬움" | "보통" | "어려움" | "매우 어려움"; type: "소개형" | "예약·관리형" | "AI·서비스형" | "플랫폼형"; accent: string; icon: string; recommended?: boolean; published?: ProjectSite; related?: (ProjectSite & { kind: "별도 버전" | "학습 자료" })[] };
 export const categories: { id: CategoryId; name: string; en: string; color: string; icon: string }[] = [
   {id:"education",name:"교육·학습",en:"Education",color:"#517BEA",icon:"GraduationCap"},
   {id:"safety",name:"안전·산업",en:"Safety",color:"#F29850",icon:"ShieldCheck"},
@@ -76,11 +77,16 @@ const publishedSites: Partial<Record<number, NonNullable<Project["published"]>>>
   41: edulab,
   50: { name: "PROJECT 50 STUDIO", description: "현재 이용 중인 프로젝트 관리 스튜디오입니다. 50개 아이디어를 관리하며 개별 사이트 전체가 완성된 상태를 의미하지 않습니다.", website: "https://web50-studio.vercel.app/", repo: "https://github.com/c7609chj8-dot/web50-studio" },
 };
+const relatedSites: Partial<Record<number, NonNullable<Project["related"]>>> = {
+  1: [{ name: "AI융합대학 · 6개 학과 시연", kind: "별도 버전", description: "6개 학과 교육과정과 일정 예시를 보여주는 별도 시연 사이트입니다. 위 24주 과정 사이트와 구성이 다르며 실제 모집·접수 기능은 검증하지 않았습니다.", website: "https://ai-education-hub-ten.vercel.app/", repo: "https://github.com/c7609chj8-dot/ai-education-hub" }],
+  3: [{ name: "AI 바이브 코딩 실습실", kind: "학습 자료", description: "6회차 독학 교재와 체크리스트·메모를 제공하는 관련 작품입니다. 이 프로젝트의 동영상 강의·수강생 계정·학습 진도 서비스 완성을 의미하지 않습니다.", website: "https://ai-vibe-coding-course.vercel.app/", repo: "https://github.com/c7609chj8-dot/ai-vibe-coding-course" }],
+  6: [{ name: "한국안전교육 · Sites 버전", kind: "별도 버전", description: "교육일정·교육신청 메뉴가 있는 별도 버전입니다. 실제 신청·취소·관리자 동작은 이번 작업에서 검증하지 않았습니다. 위 전화·방문 안내 사이트와 구분해 확인하세요.", website: "https://korea-safety-education.c7609chj8.chatgpt.site/", repo: "https://github.com/c7609chj8-dot/moa-web" }],
+};
 export const projects: Project[] = raw.map((x,i)=>{
   const id=i+1;
   const type = id===50||[24,46,47,48,49].includes(id)?kinds[3]:[11,12,13,14,15,26,27,28,29,30].includes(id)?kinds[2]:[1,3,4,6,7,8,9,10,17,18,19,21,22,23,25,32,33,34,36,37,38].includes(id)?kinds[1]:kinds[0];
   const category=categories.find(c=>c.id===x[0])!;
-  return {id,name:x[1],slug:x[2],category:x[0],description:x[3],features:x[4].split(", "),difficulty:x[5] as Project["difficulty"],type,accent:category.color,icon:category.icon,recommended:priority.has(id),published:publishedSites[id]};
+  return {id,name:x[1],slug:x[2],category:x[0],description:x[3],features:x[4].split(", "),difficulty:x[5] as Project["difficulty"],type,accent:category.color,icon:category.icon,recommended:priority.has(id),published:publishedSites[id],related:relatedSites[id]};
 });
 export const statusNames: Record<Status,string> = {planned:"기획",building:"개발 중",review:"검수 중",done:"완료"};
 export const stages = [
