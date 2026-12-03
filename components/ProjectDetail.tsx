@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { Modal } from "@/components/Modal";
 import { ExternalLink, X } from "lucide-react";
 import { categories, statusNames, type Project } from "@/lib/projects";
 import { memoLimit, urlLimit, parseProjectUrl, prepareProjectRecord, validateProjectRecord, type RecordEntry } from "@/lib/project-record";
@@ -19,27 +20,10 @@ export function ProjectDetail({ project, record, icon, onSave, onClose, storageE
   const demoLink = parseProjectUrl(record.demo, "demo").href;
   const memoLength = typeof draft.memo === "string" ? draft.memo.length : 0;
 
-  useEffect(() => {
-    const element = dialog.current;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    element?.showModal();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      element?.close(); document.body.style.overflow = previousOverflow;
-      if (opener?.isConnected) opener.focus();
-      else (document.getElementById("project-search") ?? document.querySelector<HTMLButtonElement>(".brand"))?.focus();
-    };
-  }, []);
-
   const showError = (key: "repo" | "demo" | "memo") => Boolean(submitted && errors[key]);
   return (
-    <dialog ref={dialog} className="project-dialog" aria-labelledby="detail-heading" aria-describedby="detail-edit-hint" onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => {
-      if (event.target !== event.currentTarget) return;
-      const bounds = event.currentTarget.getBoundingClientRect();
-      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();
-    }}>
-      <div className="detail-header"><span>프로젝트 {String(project.id).padStart(2, "0")}</span><button type="button" aria-label="변경 취소하고 닫기" onClick={onClose}><X size={21} /></button></div>
+    <Modal dialogRef={dialog} labelledBy="detail-heading" describedBy="detail-edit-hint" onClose={onClose}>
+      <div className="detail-header"><span>프로젝트 {String(project.id).padStart(2, "0")}</span><button type="button" data-initial-focus="true" aria-label="변경 취소하고 닫기" onClick={onClose}><X size={21} /></button></div>
       <div className="detail-body">
         <div className="detail-icon" style={{ color: project.accent, background: `${project.accent}18` }} aria-hidden="true">{icon}</div>
         <span className="detail-category">{categories.find(category => category.id === project.category)?.name} · {project.type}</span>
@@ -80,6 +64,6 @@ export function ProjectDetail({ project, record, icon, onSave, onClose, storageE
           <div className="modal-actions"><button type="button" className="detail-cancel" onClick={onClose}>취소</button><button type="submit" disabled={Boolean(saveBlockedReason)}>저장하고 닫기</button></div>
         </form>
       </div>
-    </dialog>
+    </Modal>
   );
 }

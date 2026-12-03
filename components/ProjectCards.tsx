@@ -18,17 +18,17 @@ export function ProjectCard({ project, record, icon, onOpen, recommended = false
   const repo = parseProjectUrl(record.repo, "repo");
   const demo = parseProjectUrl(record.demo, "demo");
   return (
-    <button type="button" className="project-card" onClick={onOpen} aria-label={`${project.name} 상세 보기`}>
+    <button type="button" className="project-card" onClick={onOpen} aria-label={`${project.name} 상세 보기`} aria-describedby={`project-status-${project.id} project-description-${project.id}`}>
       <div className="project-card-top">
         <span className="project-icon" style={{ color: project.accent, background: `${project.accent}18` }} aria-hidden="true">{icon}</span>
         <span className="project-card-badges">
           {recommended ? <span className="recommendation-badge">추천</span> : null}
-          <span className={`status status-${record.status}`}>{statusNames[record.status]}</span>
+          <span id={`project-status-${project.id}`} className={`status status-${record.status}`}>{statusNames[record.status]}</span>
         </span>
       </div>
       <div className="project-no">{category?.name} · 프로젝트 {String(project.id).padStart(2, "0")}</div>
       <h3>{project.name}</h3>
-      <p>{project.description}</p>
+      <p id={`project-description-${project.id}`}>{project.description}</p>
       <div className="project-tags"><span>{project.type}</span><span>난이도 {project.difficulty}</span></div>
       <div className="project-card-footer">
         <span>{repo.error || demo.error ? "등록 주소 확인 필요" : demo.href ? "배포 주소 등록됨" : repo.href ? "저장소 주소 등록됨" : "아직 연결된 주소 없음"}</span>
