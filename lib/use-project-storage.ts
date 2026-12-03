@@ -17,6 +17,7 @@ export function useProjectStorage(ids: readonly number[]) {
   useEffect(() => {
     reload();
     function changed(event: StorageEvent) {
+      if (event.storageArea !== window.localStorage) return;
       if ((event.key === projectStorageKey || event.key === null) && event.newValue !== current.current.raw) {
         commit({ ...current.current, phase: "conflict", message: "다른 탭에서 기록이 변경되거나 삭제됐습니다. 이 화면에서는 저장을 중지했습니다. 기록을 다시 불러오세요." });
       }
