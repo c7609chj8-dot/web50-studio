@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { projects, categories } from "../lib/projects.ts";
-import { prepareProjectRecord } from "../lib/project-record.ts";
+import { prepareProjectRecord, parseProjectUrl } from "../lib/project-record.ts";
 import { defaultFilters, filterProjects } from "../lib/project-filters.ts";
 import { projectStorageKey, readProjectStorage, writeProjectStorage } from "../lib/project-storage.ts";
 import { createBackup, parseBackup, planRestore, createCsv } from "../lib/project-transfer.ts";
@@ -63,6 +63,11 @@ test("catalog identifiers and categories remain unique and usable by search and 
   assert.equal(new Set(projects.map(project => project.slug)).size, projects.length);
   for (const project of projects) {
     assert.ok(names[project.category]);
+    if (project.published) {
+      assert.ok(parseProjectUrl(project.published.website, "demo").href);
+      assert.ok(parseProjectUrl(project.published.repo, "repo").href);
+      assert.ok(filterProjects(projects, {}, { ...defaultFilters, query: project.published.name }, names).some(result => result.id === project.id));
+    }
     assert.deepEqual(filterProjects(projects, {}, { ...defaultFilters, query: `#${project.id}` }, names).map(result => result.id), [project.id]);
   }
 });

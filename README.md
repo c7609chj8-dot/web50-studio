@@ -48,6 +48,7 @@ npm run start
 - 12개월 5단계 로드맵
 - PC·태블릿·모바일 반응형 레이아웃
 - 모바일 모달 메뉴, 본문 바로가기, 대화상자 키보드 초점 순환·Escape 닫기·초점 복귀
+- 41번 강사 개인 브랜딩에서 기존 [현주에듀랩](https://hyunjulab.com/) 및 [GitHub](https://github.com/c7609chj8-dot/hyunju-edulab) 연결. 공통 링크는 기존 개인 저장 기록과 별도로 제공
 - 로컬 브라우저 저장(localStorage)
 
 ## 배포

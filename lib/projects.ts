@@ -1,6 +1,6 @@
 export type Status = "planned" | "building" | "review" | "done";
 export type CategoryId = "education" | "safety" | "ai" | "local" | "commerce" | "finance" | "travel" | "wellness" | "media" | "platform";
-export type Project = { id: number; name: string; slug: string; category: CategoryId; description: string; features: string[]; difficulty: "쉬움" | "보통" | "어려움" | "매우 어려움"; type: "소개형" | "예약·관리형" | "AI·서비스형" | "플랫폼형"; accent: string; icon: string; recommended?: boolean };
+export type Project = { id: number; name: string; slug: string; category: CategoryId; description: string; features: string[]; difficulty: "쉬움" | "보통" | "어려움" | "매우 어려움"; type: "소개형" | "예약·관리형" | "AI·서비스형" | "플랫폼형"; accent: string; icon: string; recommended?: boolean; published?: { name: string; website: string; repo: string } };
 export const categories: { id: CategoryId; name: string; en: string; color: string; icon: string }[] = [
   {id:"education",name:"교육·학습",en:"Education",color:"#517BEA",icon:"GraduationCap"},
   {id:"safety",name:"안전·산업",en:"Safety",color:"#F29850",icon:"ShieldCheck"},
@@ -71,7 +71,7 @@ export const projects: Project[] = raw.map((x,i)=>{
   const id=i+1;
   const type = id===50||[24,46,47,48,49].includes(id)?kinds[3]:[11,12,13,14,15,26,27,28,29,30].includes(id)?kinds[2]:[1,3,4,6,7,8,9,10,17,18,19,21,22,23,25,32,33,34,36,37,38].includes(id)?kinds[1]:kinds[0];
   const category=categories.find(c=>c.id===x[0])!;
-  return {id,name:x[1],slug:x[2],category:x[0],description:x[3],features:x[4].split(", "),difficulty:x[5] as Project["difficulty"],type,accent:category.color,icon:category.icon,recommended:priority.has(id)};
+  return {id,name:x[1],slug:x[2],category:x[0],description:x[3],features:x[4].split(", "),difficulty:x[5] as Project["difficulty"],type,accent:category.color,icon:category.icon,recommended:priority.has(id),...(id === 41 ? { published: { name: "현주에듀랩", website: "https://hyunjulab.com/", repo: "https://github.com/c7609chj8-dot/hyunju-edulab" } } : {})};
 });
 export const statusNames: Record<Status,string> = {planned:"기획",building:"개발 중",review:"검수 중",done:"완료"};
 export const stages = [

@@ -31,7 +31,7 @@ export function ProjectCard({ project, record, icon, onOpen, recommended = false
       <p id={`project-description-${project.id}`}>{project.description}</p>
       <div className="project-tags"><span>{project.type}</span><span>난이도 {project.difficulty}</span></div>
       <div className="project-card-footer">
-        <span>{repo.error || demo.error ? "등록 주소 확인 필요" : demo.href ? "배포 주소 등록됨" : repo.href ? "저장소 주소 등록됨" : "아직 연결된 주소 없음"}</span>
+        <span>{repo.error || demo.error ? "등록 주소 확인 필요" : project.published ? `${project.published.name} 연결됨` : demo.href ? "배포 주소 등록됨" : repo.href ? "저장소 주소 등록됨" : "아직 연결된 주소 없음"}</span>
         <span className="project-card-action">상세 보기</span>
       </div>
     </button>

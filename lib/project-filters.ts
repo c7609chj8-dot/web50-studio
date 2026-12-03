@@ -27,7 +27,7 @@ export function filterProjects(list: readonly Project[], records: StatusRecords,
     if (filters.phase === "완료된 프로젝트" && status !== "done") return false;
     if (numberQuery !== null) return project.id === numberQuery;
     const categoryName = categoryNames[project.category];
-    const text = normalize([project.name, project.description, ...project.features, project.slug, categoryName, project.type, project.id, String(project.id).padStart(2, "0")].join(" "));
+    const text = normalize([project.name, project.published?.name ?? "", project.description, ...project.features, project.slug, categoryName, project.type, project.id, String(project.id).padStart(2, "0")].join(" "));
     return words.every(word => text.includes(word));
   });
 }

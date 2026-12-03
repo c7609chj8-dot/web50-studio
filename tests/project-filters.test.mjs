@@ -16,7 +16,7 @@ test("number-only queries match one exact ID, including padded IDs", () => {
 });
 test("search is case-insensitive and normalizes Korean Unicode", () => {
   assert.deepEqual(find({ query: "ai TEAM office" }).map(project => project.id), [11]);
-  assert.deepEqual(find({ query: "현주에듀랩".normalize("NFD") }).map(project => project.id), [2]);
+  assert.deepEqual(find({ query: "현주에듀랩".normalize("NFD") }).map(project => project.id), [2, 41]);
 });
 test("multiple terms use AND and search metadata across fields", () => {
   assert.deepEqual(find({ query: "지역사업 카페 소개형" }).map(project => project.id), [16]);
