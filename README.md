@@ -2,6 +2,8 @@
 
 현재 작업 범위와 일차별 진행 상태는 [프론트엔드 작업계획](./docs/FRONTEND_PLAN.md)에서 확인합니다.
 
+운영 주소: [PROJECT 50 STUDIO](https://web50-studio.vercel.app/). [운영 검수·기록 이전 안내](./docs/FRONTEND_DAY_10.md)를 참고하세요.
+
 프론트엔드 1~8일차 개선을 완료했습니다. [통합 검수 결과 및 재검수 절차](./docs/FRONTEND_DAY_08.md)를 참고하세요. 운영 배포와 개별 홈페이지 제작은 별도 범위입니다.
 
 50개 홈페이지 아이디어를 소개하고 진행 상태를 관리하는 Next.js 15 + TypeScript 사이트입니다.
