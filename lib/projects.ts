@@ -1,6 +1,6 @@
 export type Status = "planned" | "building" | "review" | "done";
 export type CategoryId = "education" | "safety" | "ai" | "local" | "commerce" | "finance" | "travel" | "wellness" | "media" | "platform";
-export type Project = { id: number; name: string; slug: string; category: CategoryId; description: string; features: string[]; difficulty: "쉬움" | "보통" | "어려움" | "매우 어려움"; type: "소개형" | "예약·관리형" | "AI·서비스형" | "플랫폼형"; accent: string; icon: string; recommended?: boolean; published?: { name: string; website: string; repo: string } };
+export type Project = { id: number; name: string; slug: string; category: CategoryId; description: string; features: string[]; difficulty: "쉬움" | "보통" | "어려움" | "매우 어려움"; type: "소개형" | "예약·관리형" | "AI·서비스형" | "플랫폼형"; accent: string; icon: string; recommended?: boolean; published?: { name: string; description: string; website: string; repo: string } };
 export const categories: { id: CategoryId; name: string; en: string; color: string; icon: string }[] = [
   {id:"education",name:"교육·학습",en:"Education",color:"#517BEA",icon:"GraduationCap"},
   {id:"safety",name:"안전·산업",en:"Safety",color:"#F29850",icon:"ShieldCheck"},
@@ -67,11 +67,20 @@ const raw: [CategoryId,string,string,string,string,string][] = [
 ];
 const kinds: Project["type"][] = ["소개형","예약·관리형","AI·서비스형","플랫폼형"];
 const priority = new Set([1,2,6,12,13,16,20,21,26,41]);
+const edulab = { name: "현주에듀랩", description: "안전·환경·AI 교육 프로그램과 강사 소개를 확인할 수 있습니다.", website: "https://hyunjulab.com/", repo: "https://github.com/c7609chj8-dot/hyunju-edulab" };
+const publishedSites: Partial<Record<number, NonNullable<Project["published"]>>> = {
+  1: { name: "AI 융합대학", description: "기초·심화 24주 교육과정 안내 사이트입니다. 실제 모집과 수강신청 접수는 준비 범위입니다.", website: "https://ai-convergence-university.vercel.app/", repo: "https://github.com/c7609chj8-dot/ai-convergence-university" },
+  2: edulab,
+  6: { name: "한국안전교육", description: "건설업 기초안전보건교육의 일정·준비물·자료를 안내합니다. 접수는 전화·방문 방식이며 온라인 예약·결제는 제공하지 않습니다.", website: "https://korea-safety-education.vercel.app/", repo: "https://github.com/c7609chj8-dot/korea-safety-education" },
+  31: { name: "하루픽 여행", description: "국내 여행 코스 검색과 일정·예산 관리를 제공하는 기존 여행 사이트입니다.", website: "https://harupick-travel.vercel.app/", repo: "https://github.com/c7609chj8-dot/harupick-travel" },
+  41: edulab,
+  50: { name: "PROJECT 50 STUDIO", description: "현재 이용 중인 프로젝트 관리 스튜디오입니다. 50개 아이디어를 관리하며 개별 사이트 전체가 완성된 상태를 의미하지 않습니다.", website: "https://web50-studio.vercel.app/", repo: "https://github.com/c7609chj8-dot/web50-studio" },
+};
 export const projects: Project[] = raw.map((x,i)=>{
   const id=i+1;
   const type = id===50||[24,46,47,48,49].includes(id)?kinds[3]:[11,12,13,14,15,26,27,28,29,30].includes(id)?kinds[2]:[1,3,4,6,7,8,9,10,17,18,19,21,22,23,25,32,33,34,36,37,38].includes(id)?kinds[1]:kinds[0];
   const category=categories.find(c=>c.id===x[0])!;
-  return {id,name:x[1],slug:x[2],category:x[0],description:x[3],features:x[4].split(", "),difficulty:x[5] as Project["difficulty"],type,accent:category.color,icon:category.icon,recommended:priority.has(id),...(id === 41 ? { published: { name: "현주에듀랩", website: "https://hyunjulab.com/", repo: "https://github.com/c7609chj8-dot/hyunju-edulab" } } : {})};
+  return {id,name:x[1],slug:x[2],category:x[0],description:x[3],features:x[4].split(", "),difficulty:x[5] as Project["difficulty"],type,accent:category.color,icon:category.icon,recommended:priority.has(id),published:publishedSites[id]};
 });
 export const statusNames: Record<Status,string> = {planned:"기획",building:"개발 중",review:"검수 중",done:"완료"};
 export const stages = [

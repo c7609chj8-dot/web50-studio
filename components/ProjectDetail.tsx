@@ -32,7 +32,7 @@ export function ProjectDetail({ project, record, icon, onSave, onClose, storageE
         <p className="detail-difficulty">난이도: {project.difficulty}</p>
         {project.published ? <section className="published-project" aria-labelledby="published-heading">
           <h3 id="published-heading">연결된 홈페이지 · {project.published.name}</h3>
-          <p>안전·환경·AI 교육 프로그램과 강사 소개를 확인할 수 있습니다.</p>
+          <p>{project.published.description}</p>
           <div className="published-project-links">
             <a href={project.published.website} target="_blank" rel="noopener noreferrer">{project.published.name} 사이트 열기 <ExternalLink size={16} aria-hidden="true" /><span className="sr-only"> (새 창)</span></a>
             <a href={project.published.repo} target="_blank" rel="noopener noreferrer">GitHub 저장소 보기 <ExternalLink size={16} aria-hidden="true" /><span className="sr-only"> (새 창)</span></a>
