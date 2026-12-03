@@ -2,6 +2,8 @@
 
 현재 작업 범위와 일차별 진행 상태는 [프론트엔드 작업계획](./docs/FRONTEND_PLAN.md)에서 확인합니다.
 
+다음 작업은 [남은 12~26일차 계획](./docs/REMAINING_WORK_PLAN.md)을 따릅니다. 기본 13작업일과 수정 여유 2작업일을 배정했습니다.
+
 운영 주소: [PROJECT 50 STUDIO](https://web50-studio.vercel.app/). [운영 검수·기록 이전 안내](./docs/FRONTEND_DAY_10.md)를 참고하세요.
 
 기존 작품은 [제작 사이트 목록](./docs/EXISTING_SITES.md)에 정리했습니다. 현재 6개 프로젝트가 중복 제외 5개 사이트에 연결됩니다. 연결 여부와 개인 진행 상태는 별개입니다.
