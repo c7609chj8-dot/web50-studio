@@ -12,7 +12,7 @@ import { useProjectStorage } from "@/lib/use-project-storage";
 import { ProjectDetail } from "@/components/ProjectDetail";
 import type { RecordEntry } from "@/lib/project-record";
 import { ProjectFilters } from "@/components/ProjectFilters";
-import { defaultFilters, filterProjects, phases, type Phase, type ProjectFiltersState } from "@/lib/project-filters";
+import { connectionOptions, defaultFilters, filterProjects, phases, type Connection, type Phase, type ProjectFiltersState } from "@/lib/project-filters";
 import { ProjectCard, ProjectSummary } from "@/components/ProjectCards";
 import { categories, projects, stages, statusNames, type CategoryId, type Project } from "@/lib/projects";
 
@@ -47,7 +47,8 @@ export default function Studio() {
   const active=projects.filter(p=>["building","review"].includes(getRecord(p.id).status)).length;
   const filtered=filterProjects(projects,records,filters,categoryNames);
   const phaseCounts=Object.fromEntries(phases.map(phase=>[phase,filterProjects(projects,records,{...filters,phase},categoryNames).length])) as Record<Phase,number>;
-  const hasFilters=filters.query!==""||category!=="all"||filters.type!=="전체 유형"||filters.phase!=="전체 프로젝트";
+  const connectionCounts=Object.fromEntries(connectionOptions.map(option=>[option.value,filterProjects(projects,records,{...filters,connection:option.value},categoryNames).length])) as Record<Connection,number>;
+  const hasFilters=filters.query!==""||category!=="all"||filters.type!=="전체 유형"||filters.phase!=="전체 프로젝트"||filters.connection!=="all";
   const goToProjects=(cat:CategoryId|"all"="all",phase:Phase="전체 프로젝트")=>{setFilters({...defaultFilters,category:cat,phase});setView("projects");setMobileNav(false);focusPage();};
   const openProject=(project:Project)=>{setSelected(project);};
   const exportCSV=()=>{
@@ -77,9 +78,9 @@ export default function Studio() {
         </>}
         {view==="projects"&&<>
           <ProjectSummary total={projects.length} active={active} completed={completed} />
-          <ProjectFilters value={filters} counts={phaseCounts} onChange={setFilters} />
+          <ProjectFilters value={filters} counts={phaseCounts} connectionCounts={connectionCounts} onChange={setFilters} />
           <div className="project-list-heading"><h2>{category==="all"?"전체 분야":categoryNames[category]}</h2><p role="status" aria-live="polite" aria-atomic="true">{projects.length}개 중 <strong>{filtered.length}개 프로젝트</strong></p></div>
-          {filtered.length?<div className="projects-grid">{filtered.map(p=><ProjectCard key={p.id} project={p} record={getRecord(p.id)} icon={categoryIcon(p.icon,23)} onOpen={()=>openProject(p)} />)}</div>:<section className="empty-state" aria-labelledby="empty-heading"><Search size={35} aria-hidden="true"/><h2 id="empty-heading">조건에 맞는 프로젝트가 없습니다</h2><p>위에 표시된 검색어나 분야·유형·진행 조건을 하나씩 해제해 보세요.</p>{hasFilters?<button type="button" className="outline-button" onClick={()=>setFilters({...defaultFilters})}>전체 프로젝트 보기</button>:null}</section>}
+          {filtered.length?<div className="projects-grid">{filtered.map(p=><ProjectCard key={p.id} project={p} record={getRecord(p.id)} icon={categoryIcon(p.icon,23)} onOpen={()=>openProject(p)} />)}</div>:<section className="empty-state" aria-labelledby="empty-heading"><Search size={35} aria-hidden="true"/><h2 id="empty-heading">조건에 맞는 프로젝트가 없습니다</h2><p>위에 표시된 검색어나 분야·유형·진행·작품 연결 조건을 하나씩 해제해 보세요.</p>{hasFilters?<button type="button" className="outline-button" onClick={()=>setFilters({...defaultFilters})}>전체 프로젝트 보기</button>:null}</section>}
         </>}
         {view==="roadmap"&&<>
           <div className="roadmap-hero"><span><CalendarDays size={17}/> MASTER PLAN 2026–2027</span><h2>50개의 프로젝트를 완성하는<br/><em>5단계 여정</em></h2><div className="roadmap-metrics"><strong>12 <small>개월</small></strong><strong>5 <small>단계</small></strong><strong>50 <small>프로젝트</small></strong></div></div>

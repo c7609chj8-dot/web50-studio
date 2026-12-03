@@ -86,7 +86,7 @@
 .filter-panel { padding: 1.25rem; }
 .filter-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .filter-heading h2, .project-list-heading h2 { margin: 0; font-size: 1.125rem; }
-.filter-top { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: end; }
+.filter-top { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: end; }
 .filter-search, .filter-field { min-width: 0; }
 .filter-search > label, .filter-field { font-size: var(--ui-font-label); font-weight: 700; color: var(--ui-text); }
 .filter-search .search-box, .filter-field .select-wrapper { margin-top: 0.5rem; }
